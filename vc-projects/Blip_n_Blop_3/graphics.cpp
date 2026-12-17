@@ -17,18 +17,23 @@ void Graphics::SetGfxMode(int x, int y, int d, bool fullscreen) {
     y_ = y;
     d_ = d;
     fullscreen_ = fullscreen;
+    // Plein ecran sans changer la resolution de l'ecran (FULLSCREEN_DESKTOP),
+    // fenetre redimensionnable sinon ; l'image 640x480 garde ses proportions.
+    renderer_.reset();
     window_.reset(SDL_ErrWrap(SDL_CreateWindow(
         "Blip&Blop",
+        SDL_WINDOWPOS_CENTERED,
+        SDL_WINDOWPOS_CENTERED,
         x,
         y,
-        x,
-        y,
-        SDL_WINDOW_SHOWN | (fullscreen * SDL_WINDOW_FULLSCREEN))));
+        SDL_WINDOW_SHOWN | (fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP
+                                       : SDL_WINDOW_RESIZABLE))));
 
     renderer_.reset(SDL_ErrWrap(SDL_CreateRenderer(
         window_.get(),
         -1,
         SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC)));
+    SDL_RenderSetLogicalSize(renderer_.get(), x, y);
 }
 
 SDL::Surface* Graphics::CreatePrimary() {
@@ -131,6 +136,7 @@ bool Graphics::SetColorKey(SDL::Surface* surf, Pixel rgb) {
 void Graphics::Flip() {
     SDL_Texture* tex = 0;
     tex = SDL_CreateTextureFromSurface(renderer_.get(), backSurface->Get());
+    SDL_SetRenderDrawColor(renderer_.get(), 0, 0, 0, 255);  // bandes noires
     SDL_RenderClear(renderer_.get());
     SDL_RenderCopy(renderer_.get(), tex, NULL, NULL);
     SDL_RenderPresent(renderer_.get());
