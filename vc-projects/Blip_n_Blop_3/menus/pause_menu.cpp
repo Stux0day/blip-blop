@@ -27,4 +27,5 @@ int PauseMenu::ProcessEvent() {
         }
         return MenuType::Main;
     }
+    return MenuType::Main;  // rien de valide : on reste dans le menu pause
 }
