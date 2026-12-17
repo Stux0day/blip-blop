@@ -1,5 +1,7 @@
 #include "fmod.h"
 
+#include <cstdio>
+
 #include <SDL2/SDL_mixer.h>
 
 extern "C" {
