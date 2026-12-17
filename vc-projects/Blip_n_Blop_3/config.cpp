@@ -183,7 +183,7 @@ void set_default_config(bool reset_lang)
 	in.setAlias(ALIAS_P1_LEFT, DIK_LEFT);
 	in.setAlias(ALIAS_P1_RIGHT, DIK_RIGHT);
 	in.setAlias(ALIAS_P1_FIRE, DIK_LCONTROL);
-	in.setAlias(ALIAS_P1_JUMP, DIK_LMENU);
+	in.setAlias(ALIAS_P1_JUMP, DIK_LALT);	// Alt gauche ; DIK_LMENU vaut ici la touche Menu
 	in.setAlias(ALIAS_P1_SUPER, DIK_SPACE);
 
 	in.setAlias(ALIAS_P2_UP, DIK_Q);
