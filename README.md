@@ -1,6 +1,29 @@
 Linux: ![linux](https://travis-ci.org/Vermeille/blip-blop.svg?branch=master)
 Windows: [![Build status](https://ci.appveyor.com/api/projects/status/n8rv6hstgmlx4j0a/branch/master?svg=true)](https://ci.appveyor.com/project/Vermeille/blip-blop/branch/master)
 
+# Building on Windows (Visual Studio)
+
+You need Visual Studio 2022 or 2026, or its Build Tools, with the "Desktop
+development with C++" workload. From the repository root, run:
+
+    powershell -ExecutionPolicy Bypass -File windows\build.ps1
+
+The script downloads the official SDL2 and SDL2_mixer Visual C++ builds, compiles
+the game (x64, Release) and installs it in `windows\BlipnBlop`. Launch
+`blipblop.exe` from that folder. To play on another PC, copy the whole folder;
+that PC needs the Microsoft Visual C++ Redistributable (x64).
+
+Changes in this fork:
+
+- MSVC build: missing `#include <cstdio>` in `fake_fmod.cpp`.
+- Pause menu: `PauseMenu::ProcessEvent()` returned no value when no key was pressed.
+- Player 1 jumps with Left Alt by default, as in 2002 (the SDL port had mapped
+  it to the Menu key, missing on many keyboards).
+- `data/bb.cfg` removed: it used an older format without the fullscreen flag,
+  which shifted every key binding. The game writes a new one when it exits.
+- Fullscreen no longer changes the screen resolution, the window can be resized,
+  and the 640x480 picture keeps its aspect ratio.
+
 # Forker's notes
 
 I am mainly trying to modernize the code. Both in terms of C++ features, and

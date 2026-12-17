@@ -1,0 +1,4 @@
+# Windows build (windows/build.ps1)
+/windows/deps/
+/windows/build/
+/windows/BlipnBlop/
