@@ -3,18 +3,27 @@
 
 # Quick start
 
-**Windows:** download `BlipnBlop-1.0-win64.zip` from the
-[latest release](https://github.com/Stux0day/blip-blop/releases/latest), unzip it,
-open the `BlipnBlop` folder and double-click `blipblop.exe`. Nothing else to install.
-To build it yourself instead, run this from the repository root (requirements
-below), then start `windows\BlipnBlop\blipblop.exe`:
+Download the game from the
+[latest release](https://github.com/Stux0day/blip-blop/releases/latest):
+
+- **Windows** (`BlipnBlop-<version>-win64.zip`): unzip it, open the `BlipnBlop`
+  folder and double-click `blipblop.exe`. Nothing else to install.
+- **Linux** (`BlipnBlop-<version>-linux-x64.tar.gz`): it needs glibc 2.34 or later
+  and the SDL2 and SDL2_mixer libraries
+  (`sudo apt install libsdl2-2.0-0 libsdl2-mixer-2.0-0` on Debian or Ubuntu), then:
+
+  ```sh
+  tar -xzf BlipnBlop-*-linux-x64.tar.gz
+  cd BlipnBlop && ./blipblop
+  ```
+
+To build it yourself instead, run `windows\build.ps1` on Windows or
+`linux/build.sh` on Linux from the repository root (requirements below), then
+start the game from `windows\BlipnBlop` or `linux/BlipnBlop`:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File windows\build.ps1
 ```
-
-**Linux:** build it from the repository root (requirements below), then start it
-from its folder:
 
 ```sh
 linux/build.sh
