@@ -3,13 +3,16 @@ Windows: [![Build status](https://ci.appveyor.com/api/projects/status/n8rv6hstgm
 
 # Quick start (Windows)
 
-1. Build the game once, from the repository root (requirements below):
+Download `BlipnBlop-1.0-win64.zip` from the
+[latest release](https://github.com/Stux0day/blip-blop/releases/latest), unzip it,
+open the `BlipnBlop` folder and double-click `blipblop.exe`. Nothing else to install.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File windows\build.ps1
-   ```
+To build it yourself instead, run this from the repository root (requirements
+below), then start `windows\BlipnBlop\blipblop.exe`:
 
-2. Open the `windows\BlipnBlop` folder and double-click `blipblop.exe`.
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\build.ps1
+```
 
 Always start the game from its own folder: it looks for its `data` folder in the
 current directory, so started from anywhere else it stops with a "Cannot open the
@@ -36,8 +39,8 @@ development with C++" workload. `windows\build.ps1` downloads the official SDL2
 and SDL2_mixer Visual C++ builds, compiles the game (x64, Release) and installs
 it in `windows\BlipnBlop`; add `-Prefix <folder>` to install it elsewhere.
 
-To play on another PC, copy the whole `BlipnBlop` folder; that PC needs the
-Microsoft Visual C++ Redistributable (x64).
+The C/C++ runtime is linked statically: to play on another PC, copy the whole
+`BlipnBlop` folder, there is nothing else to install.
 
 Changes in this fork:
 
