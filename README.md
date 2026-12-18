@@ -83,6 +83,9 @@ and later) and the SDL2 and SDL2_mixer libraries
 - Fullscreen no longer changes the screen resolution, the window can be resized,
   and the 640x480 picture keeps its aspect ratio.
 - Build scripts and GitHub Actions builds for Windows and Linux.
+- No more GCC warnings: the reads of `bb.cfg` and `bb.scr` are checked (an
+  incomplete file falls back to the defaults), and `Precache()` lost a read that
+  never ran (it took `fseek()`'s return value for the file size).
 
 # Forker's notes
 
