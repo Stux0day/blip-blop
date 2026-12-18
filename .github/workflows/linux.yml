@@ -1,0 +1,73 @@
+name: Linux build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push cancels the build it replaces
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # 22.04: the archive runs on distributions from 2022 onwards; latest: newest compiler
+        os: [ubuntu-22.04, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libsdl2-dev libsdl2-mixer-dev xvfb x11-apps imagemagick
+
+      - name: Build and install with linux/build.sh
+        run: bash linux/build.sh
+
+      - name: Show what the binary needs
+        run: |
+          ldd linux/BlipnBlop/blipblop
+          echo "Newest glibc symbol: $(objdump -T linux/BlipnBlop/blipblop | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
+
+      - name: Package the game
+        run: tar -C linux -czf BlipnBlop-linux-x64.tar.gz BlipnBlop
+
+      - name: Start the game on a virtual screen
+        working-directory: linux/BlipnBlop
+        env:
+          DISPLAY: ':99'
+          SDL_AUDIODRIVER: dummy
+          SDL_RENDER_DRIVER: software
+        run: |
+          Xvfb :99 -screen 0 800x600x24 &
+          sleep 2
+          ./blipblop /quiet &
+          game=$!
+          sleep 20
+          xwd -root -silent > /tmp/screen.xwd
+          if command -v magick > /dev/null; then im=magick; else im=convert; fi
+          "$im" /tmp/screen.xwd "$GITHUB_WORKSPACE/screenshot.png"
+          if ! kill -0 "$game" 2>/dev/null; then
+            echo "::error::The game stopped before the screenshot"
+            cat BlipBlop.log || true
+            exit 1
+          fi
+          kill "$game"
+
+      - name: Keep the built game and the screenshot
+        uses: actions/upload-artifact@v7
+        with:
+          name: BlipnBlop-linux-x64-${{ matrix.os }}
+          path: |
+            BlipnBlop-linux-x64.tar.gz
+            screenshot.png
+          retention-days: 30

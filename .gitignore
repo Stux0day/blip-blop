@@ -2,3 +2,7 @@
 /windows/deps/
 /windows/build/
 /windows/BlipnBlop/
+
+# Linux build (linux/build.sh)
+/linux/build/
+/linux/BlipnBlop/
