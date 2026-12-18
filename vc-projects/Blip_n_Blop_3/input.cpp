@@ -29,6 +29,7 @@
 
 #include <cstring>
 
+#include "bb_string.h"
 #include "graphics.h"
 #include "input.h"
 #include "ben_debug.h"
@@ -69,10 +70,13 @@ bool Input::open(int flags)
 
 	this->n_joy = SDL_NumJoysticks();
 
+	if (n_joy > MAX_JOY)	// js[] n'a que MAX_JOY places
+		n_joy = MAX_JOY;
+
 	for (int i = 0; i < n_joy; i++)
 	{
 		js[i].handle = SDL_JoystickOpen(i);
-		strcpy(this->js[i].name, SDL_JoystickName(js[i].handle));
+		bb_strcpy(this->js[i].name, SDL_JoystickName(js[i].handle));	// tronque, NULL -> ""
 
 		memset(this->js[i].buttons, 0, sizeof(this->js[i].buttons));
 		memset(&this->js[i].directions, 0, sizeof(this->js[i].directions));
@@ -496,8 +500,6 @@ void Input::close()
 
 bool Input::anyKeyPressed()
 {
-	unsigned int	i;
-	unsigned int	k;
 	int key = 0;
 
 	update();
@@ -592,7 +594,9 @@ int Input::scanKey(unsigned int k) const
 
 		return z;
 	}*/
-	if ((k >> 10) & 0xFF > 0)
+	// Manette : (numero de manette << 10) + bouton. Avant, "& 0xFF > 0" valait "& 1",
+	// et les touches de la manette 2 (ou 4) etaient lues comme des touches du clavier.
+	if (((k >> 10) & 0xFF) > 0)
 	{
 		/*
 		REMEMBER
@@ -600,6 +604,9 @@ int Input::scanKey(unsigned int k) const
 		*/
 		int	j = k >> 10 & 0xFF;
 		int b = k & 0xFF;
+
+		if (j > n_joy)	// manette absente
+			return 0;
 
 		if (b == JOY_UP)
 			return js[j - 1].directions.up;
@@ -609,6 +616,9 @@ int Input::scanKey(unsigned int k) const
 			return js[j - 1].directions.right;
 		if (b == JOY_LEFT)
 			return js[j - 1].directions.left;
+
+		if (b >= (int) sizeof(js[0].buttons))	// bouton hors du tableau
+			return 0;
 
 		int r = js[j-1].buttons[b];
 		return r;

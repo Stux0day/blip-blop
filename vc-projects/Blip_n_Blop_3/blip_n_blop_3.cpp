@@ -115,26 +115,19 @@ long WINAPI WinProc(HWND WinHandle, UINT Msg, WPARAM wParam, LPARAM lParam) {
 }
 #endif
 
-static void analyseCmdLine(char* cmd) {
-    static const char sep[] = " ";
-    char* token;
-
-    token = strtok(cmd, sep);
-
-    while (token != NULL) {
-        if (strcmp(token, "/safe") == 0) {
+static void analyseCmdLine(int argc, char** argv) {
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "/safe") == 0) {
             safeMode = true;
         }
 
-        if (strcmp(token, "/cheat") == 0) {
+        if (strcmp(argv[i], "/cheat") == 0) {
             cheat_on = true;
         }
 
-        if (strcmp(token, "/quiet") == 0) {
+        if (strcmp(argv[i], "/quiet") == 0) {
             music_on = false;
         }
-
-        token = strtok(NULL, sep);
     }
 }
 
@@ -461,18 +454,13 @@ static bool InitApp(int nCmdShow) {
 
 #undef main
 int main(int argc, char** argv) {
-    char lpCmdLine[512] = {0};
-    for (int i = 1; i < argc; i++) {
-        strcat(lpCmdLine, argv[i]);
-        strcat(lpCmdLine, " ");
-    }
     int nCmdShow = 0;
 
     //------------------------------------------------------------------
     //                      Safe mode ?
     //------------------------------------------------------------------
 
-    analyseCmdLine(lpCmdLine);
+    analyseCmdLine(argc, argv);
 
     //------------------------------------------------------------------
     //                      Initialise l'application

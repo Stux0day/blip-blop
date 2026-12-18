@@ -234,7 +234,7 @@ extern MusicBank		mbk_interl;
 extern char				current_sbk[];			// Nom de la SBK courante pour pouvoir la recharger si on enlève puis remet le son
 extern char				current_sbk_misc[];		// Nom de la SBK courante pour pouvoir la recharger si on enlève puis remet le son
 extern char				current_sbk_niveau[];	// Nom de la SBK courante pour pouvoir la recharger si on enlève puis remet le son
-extern char				current_mbk[];			// Nom de la MBK courante pour pouvoir la recharger si on enlève puis remet le son
+extern char				current_mbk[200];			// Nom de la MBK courante pour pouvoir la recharger si on enlève puis remet le son
 extern int				current_zik;			// Numéro de la zik jouée
 
 //-----------------------------------------------------------------------------

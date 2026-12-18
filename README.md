@@ -86,6 +86,10 @@ and later) and the SDL2 and SDL2_mixer libraries
 - No more GCC warnings: the reads of `bb.cfg` and `bb.scr` are checked (an
   incomplete file falls back to the defaults), and `Precache()` lost a read that
   never ran (it took `fseek()`'s return value for the file size).
+- No more Visual C++ warnings: bounded, portable string functions
+  (`bb_string.h`) replace `strcpy`, `strcat`, `sprintf`, `strtok` and `fopen`,
+  which also fixes a few buffer overflows and a memory leak in the text display;
+  a second gamepad is no longer read as the keyboard (operator precedence).
 
 # Forker's notes
 

@@ -32,6 +32,7 @@
 //-----------------------------------------------------------------------------
 
 #include <fstream>
+#include "bb_string.h"
 
 #include <fcntl.h>
 #include <stdio.h>
@@ -634,7 +635,7 @@ SDL::Surface * LGXpacker::loadLGX(void * ptr, int flags, int * version)
 
 	static int counter = 0;
 	char buf[128];
-	sprintf(buf, "test/%d.bmp",counter);
+	bb_sprintf(buf, "test/%d.bmp",counter);
 	/*if (counter >200&&counter<250)
 		SDL_SaveBMP(surf->Get(), buf);*/
 
@@ -666,7 +667,7 @@ SDL::Surface * LGXpacker::loadLGX(const char * fic, int flags)
 	}
 
         fh.seekg(0, std::ios::end);
-        int size = fh.tellg();
+        int size = static_cast<int>(fh.tellg());
         fh.seekg(0, std::ios::beg);
         void * ptr = malloc(size);
 
@@ -690,7 +691,7 @@ int LGXpacker::findColor(Pixel rgb)
 
 //	debug<<red<<" "<<gre<<" "<<ble<<"\n";
 
-	red = ((float(red) * float(rMax)) / float(0xFF));
+	red = static_cast<int>((float(red) * float(rMax)) / float(0xFF));
 	gre = (gre * gMax) / 0xFF;
 	ble = (ble * bMax) / 0xFF;
 
