@@ -68,14 +68,13 @@ bool RPGPlayer::startPlay(int n)
 	ntxt[0]			= -1;
 	ntxt[1]			= -1;
 
-	nbjoueurs		= list_joueurs.size();
+	nbjoueurs		= static_cast<int>(list_joueurs.size());
 	key_released	= false;
 	skiped			= false;
 	focus			= 0;
 	cur_joueur		= 0;
         wait_.Reset(0);
 
-	Couille *	c;
 	int			i = 0;
 
         for (Couille* c : list_joueurs) {
@@ -188,7 +187,7 @@ bool RPGPlayer::updateScene()
 			// Coupe le schnuff en 2 buffer1:txt1 et buffer2:txt2
 			// tel que dans le fichier il y a "txt1=txt2"
 			//
-			int pos = buffer1_.find('=');
+			int pos = static_cast<int>(buffer1_.find('='));
 			buffer2_ = buffer1_.substr(pos + 1);
                         buffer1_ = buffer1_.substr(0, pos);
 
@@ -237,7 +236,7 @@ bool RPGPlayer::updateScene()
 			} else if (buffer1_ == "flag") {
 				// Flag
 
-				int pos = buffer2_.find('.');
+				int pos = static_cast<int>(buffer2_.find('.'));
 				int val = std::stoi(buffer2_.substr(pos + 1));
                                 buffer2_ = buffer2_.substr(0, pos);
 

@@ -116,14 +116,13 @@ void updateScrolling(bool forceOk)
 	} else if (scroll_speed != 0 && forceOk) {
 		offset += scroll_speed;
 	} else if (list_joueurs.size() > 0) {
-		Sprite *	s;
 		int			x_moy = 0;
 
                 for (Couille* s : list_joueurs) {
 			x_moy += s->x;
 		}
 
-		x_moy /= list_joueurs.size();
+		x_moy /= static_cast<int>(list_joueurs.size());
 		x_moy -= 320;	// Pour centrer (320=640/2)
 
 		if (x_moy > offset) {

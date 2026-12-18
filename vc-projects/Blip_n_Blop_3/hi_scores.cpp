@@ -1,6 +1,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include "bb_string.h"
 #include "hi_scores.h"
 
 void HiScores::init()
@@ -9,7 +10,7 @@ void HiScores::init()
 
 	for (int i = 0; i < HS_NB_SCORES; i++) {
 		scores[i] = scr;
-		strcpy(names[i], "LOADED STUDIO");
+		bb_strcpy(names[i], HS_NAME_LENGTH, "LOADED STUDIO");
 		scr -= 10000;
 	}
 }
@@ -25,14 +26,14 @@ void HiScores::add(int scr, const char * name)
 
 	while (j > i) {
 		scores[j] = scores[j - 1];
-		strcpy(names[j], names[j - 1]);
+		bb_strcpy(names[j], HS_NAME_LENGTH, names[j - 1]);
 
 		j--;
 	}
 
 	if (i < HS_NB_SCORES) {
 		scores[i] = scr;
-		strcpy(names[i], name);
+		bb_strcpy(names[i], HS_NAME_LENGTH, name);
 	}
 }
 
@@ -53,7 +54,7 @@ bool HiScores::save(const char * file)
 {
 	FILE *	f;
 
-	f = fopen(file, "wb");
+	f = bb_fopen(file, "wb");
 
 	if (f == NULL)
 		return false;
@@ -86,7 +87,7 @@ bool HiScores::load(const char * file)
 	FILE *	f;
 	int		som;
 
-	f = fopen(file, "rb");
+	f = bb_fopen(file, "rb");
 
 	if (f == NULL)
 		return false;

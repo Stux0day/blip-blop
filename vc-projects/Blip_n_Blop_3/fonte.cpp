@@ -21,7 +21,9 @@
 //-----------------------------------------------------------------------------
 
 #include <fstream>
+#include <string>
 
+#include "bb_string.h"
 #include "graphics.h"
 #include <string.h>
 #include <fstream>
@@ -210,11 +212,10 @@ void Fonte::printMW(SDL::Surface * surf, int x, int y, const char * srctxt, int 
 	curx = x;
 	cury = y;
 
-	char * txt = new char[strlen(srctxt) + 1];
-	char * token;
-
-	strcpy(txt, srctxt);
-	token = strtok(txt, delim);
+	// Copie modifiable du texte pour le decouper (avant : new[] jamais libere)
+	std::string txt(srctxt);
+	char * state = NULL;
+	char * token = bb_strtok(&txt[0], delim, &state);
 
 	while (token != NULL) {
 		nx = width(token);
@@ -230,7 +231,7 @@ void Fonte::printMW(SDL::Surface * surf, int x, int y, const char * srctxt, int 
 
 		curx += spc;
 
-		token = strtok(NULL, delim);
+		token = bb_strtok(NULL, delim, &state);
 	}
 }
 

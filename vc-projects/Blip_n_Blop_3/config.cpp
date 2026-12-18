@@ -16,6 +16,7 @@
 ******************************************************************/
 
 #include <stdio.h>
+#include "bb_string.h"
 #include "dd_gfx.h"
 #include "ben_debug.h"
 #include "config.h"
@@ -54,7 +55,7 @@ void load_BB3_config(const char * cfg_file)
 	};
 	const int nb_aliases = sizeof(aliases) / sizeof(aliases[0]);
 
-	FILE *	fic = fopen(cfg_file, "rb");
+	FILE *	fic = bb_fopen(cfg_file, "rb");
 
 	if (fic == NULL) {
 		debug << "Cannot find config file. Will use default config.\n";
@@ -94,7 +95,7 @@ void save_BB3_config(const char * cfg_file)
 	FILE *	fic;
 	int		a;
 
-	fic = fopen(cfg_file, "wb");
+	fic = bb_fopen(cfg_file, "wb");
 
 	if (fic == NULL) {
 		debug << "Cannot save config file.\n";

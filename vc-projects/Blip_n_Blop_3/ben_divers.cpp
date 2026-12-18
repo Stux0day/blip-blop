@@ -35,7 +35,7 @@ int manageMsg()
 
 	if (PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE)) {
 		if (!GetMessage(&msg, NULL, 0, 0))
-			return msg.wParam;
+			return static_cast<int>(msg.wParam);
 		TranslateMessage(&msg);
 		DispatchMessage(&msg);
 	}

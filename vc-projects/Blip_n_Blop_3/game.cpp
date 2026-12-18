@@ -26,6 +26,7 @@
 #include <cstring>
 #include <fstream>
 
+#include "bb_string.h"
 #include "ben_debug.h"
 #include "ben_divers.h"
 #include "blip.h"
@@ -541,7 +542,7 @@ bool Game::joueNiveau(const char* nom_niveau, int type) {
 //-----------------------------------------------------------------------------
 
 bool Game::chargeNiveau(const char* nom_niveau) {
-    char buffer[20];
+    char buffer[21];  // noms de fichiers : 20 octets dans le .lvl, sans '\0' garanti
     char buffer2[70];
 
     std::ifstream fic(nom_niveau, std::ios::binary);
@@ -560,8 +561,8 @@ bool Game::chargeNiveau(const char* nom_niveau) {
     // GFX decors
     //
     fic.read(buffer, 20);
-    strcpy(buffer2, "data/");
-    strcat(buffer2, buffer);
+    buffer[20] = '\0';
+    bb_sprintf(buffer2, "data/%s", buffer);
 
     if (!pbk_decor.loadGFX(buffer2, DDSURF_SYSTEM)) {
         debug << "Game::chargeNiveau() -> Cannot load " << buffer2
@@ -574,9 +575,9 @@ bool Game::chargeNiveau(const char* nom_niveau) {
     // GFX niveau (fonds animés & co)
     //
     fic.read(buffer, 20);
+    buffer[20] = '\0';
     if (strlen(buffer) != 0) {
-        strcpy(buffer2, "data/");
-        strcat(buffer2, buffer);
+        bb_sprintf(buffer2, "data/%s", buffer);
 
         if (!pbk_niveau.loadGFX(buffer2, mem_flag)) {
             debug << "Game::chargeNiveau() -> Cannot load " << buffer2
@@ -590,9 +591,9 @@ bool Game::chargeNiveau(const char* nom_niveau) {
     // GFX ennemis
     //
     fic.read(buffer, 20);
+    buffer[20] = '\0';
     if (strlen(buffer) != 0) {
-        strcpy(buffer2, "data/");
-        strcat(buffer2, buffer);
+        bb_sprintf(buffer2, "data/%s", buffer);
 
         if (!pbk_ennemis.loadGFX(buffer2, mem_flag)) {
             debug << "Game::chargeNiveau() -> Cannot load " << buffer2
@@ -606,10 +607,10 @@ bool Game::chargeNiveau(const char* nom_niveau) {
     // SBK ennemis
     //
     fic.read(buffer, 20);
+    buffer[20] = '\0';
 
     if (strlen(buffer) != 0) {
-        strcpy(buffer2, "data/");
-        strcat(buffer2, buffer);
+        bb_sprintf(buffer2, "data/%s", buffer);
 
         if (!sbk_niveau.loadSFX(buffer2)) {
             debug << "Game::chargeNiveau() -> Cannot load " << buffer2
@@ -623,10 +624,10 @@ bool Game::chargeNiveau(const char* nom_niveau) {
     // Fichier MBK
     //
     fic.read(buffer, 20);
+    buffer[20] = '\0';
     if (strlen(buffer) != 0) {
-        strcpy(buffer2, "data/");
-        strcat(buffer2, buffer);
-        strcpy(current_mbk, buffer2);
+        bb_sprintf(buffer2, "data/%s", buffer);
+        bb_strcpy(current_mbk, buffer2);
 
         if (music_on) {
             if (!mbk_niveau.open(buffer2)) {
@@ -637,14 +638,14 @@ bool Game::chargeNiveau(const char* nom_niveau) {
             debug << "Successfully loaded <" << buffer2 << "> as MBK\n";
         }
     } else
-        strcpy(current_mbk, "");
+        current_mbk[0] = '\0';
 
     // Fichier RPG itself
     //
     fic.read(buffer, 20);
+    buffer[20] = '\0';
     if (strlen(buffer) != 0) {
-        strcpy(buffer2, "data/");
-        strcat(buffer2, buffer);
+        bb_sprintf(buffer2, "data/%s", buffer);
         rpg.attachFile(buffer2);
 
         // Precache le fichier RPG
@@ -657,9 +658,9 @@ bool Game::chargeNiveau(const char* nom_niveau) {
     // GFX rpg
     //
     fic.read(buffer, 20);
+    buffer[20] = '\0';
     if (strlen(buffer) != 0) {
-        strcpy(buffer2, "data/");
-        strcat(buffer2, buffer);
+        bb_sprintf(buffer2, "data/%s", buffer);
 
         if (!pbk_rpg.loadGFX(buffer2, mem_flag)) {
             debug << "Game::chargeNiveau() -> Cannot load " << buffer2
@@ -1326,8 +1327,6 @@ void Game::cleanLists() {
 //-----------------------------------------------------------------------------
 
 void Game::updateEvents() {
-    Event* event;
-
     // Les évenements de la liste "endormie" sont mis dans la liste "en attente"
     // quand ils sont sur le point d'être activés
     //
@@ -1366,9 +1365,6 @@ void Game::updateEvents() {
 //-----------------------------------------------------------------------------
 
 void Game::manageCollisions() {
-    Tir* tir;
-    Ennemi* ennemi;
-
     // Collisions TirsBB / Ennemis
     //
     for (Tir* tir : list_tirs_bb) {
@@ -1478,7 +1474,7 @@ void Game::drawDebugInfos() {
     char buffer[40];
 
     if (show_fps) {
-        sprintf(buffer, "FPS = %d", fps_count);
+        bb_sprintf(buffer, "FPS = %d", fps_count);
         fnt_rpg.print(backSurface, 10, 130, buffer);
     }
     /*
@@ -1667,8 +1663,8 @@ void Game::updateVictoryAndDefeat() {
 //-----------------------------------------------------------------------------
 
 void Game::updateFlags() {
-    game_flag[FLAG_NB_GEN] = list_gen_ennemis.size();
-    game_flag[FLAG_NB_ENN] = list_ennemis.size();
+    game_flag[FLAG_NB_GEN] = static_cast<int>(list_gen_ennemis.size());
+    game_flag[FLAG_NB_ENN] = static_cast<int>(list_ennemis.size());
     makeb_current_mode = game_flag[FLAG_BONUS];
 
     // Le TIMER
@@ -1692,7 +1688,7 @@ void Game::drawTimer() {
         char buffer[10];
 
         fnt_cool.printC(backSurface, 320, 20, txt_data[TXT_TIME].c_str());
-        sprintf(buffer, "%d", game_flag[FLAG_TIMER]);
+        bb_sprintf(buffer, "%d", game_flag[FLAG_TIMER]);
         fnt_cool.printC(backSurface, 320, 50, buffer);
     }
 }
@@ -2025,41 +2021,41 @@ void Game::showPE(bool bonus, bool fuckOff) {
             }
 
             if (perfect_p1 > 0) {
-                strcpy(buffer, "PERFECT");
+                bb_strcpy(buffer, "PERFECT");
                 fnt_rpg.print(backSurface, xbasep1, 180, buffer);
-                sprintf(buffer, "%d", c_perfect_p1);
+                bb_sprintf(buffer, "%d", c_perfect_p1);
                 fnt_p1->printR(backSurface, xbasep1 + 210, 180, buffer);
             }
 
             if (obj_p1 > 0) {
-                strcpy(buffer, "Objective");
+                bb_strcpy(buffer, "Objective");
                 fnt_rpg.print(backSurface, xbasep1, 200, buffer);
-                sprintf(buffer, "%d", c_obj_p1);
+                bb_sprintf(buffer, "%d", c_obj_p1);
                 fnt_p1->printR(backSurface, xbasep1 + 210, 200, buffer);
             }
 
-            strcpy(buffer, "Casualties");
+            bb_strcpy(buffer, "Casualties");
             fnt_rpg.print(backSurface, xbasep1, 220, buffer);
-            sprintf(buffer, "%d", c_killed_p1);
+            bb_sprintf(buffer, "%d", c_killed_p1);
             fnt_p1->printR(backSurface, xbasep1 + 210, 220, buffer);
-            strcpy(buffer, "%");
+            bb_strcpy(buffer, "%");
             fnt_rpg.printR(backSurface, xbasep1 + 220, 220, buffer);
 
             if (game_flag[FLAG_TIMER] > 0) {
-                strcpy(buffer, "Time left");
+                bb_strcpy(buffer, "Time left");
                 fnt_rpg.print(backSurface, xbasep1, 240, buffer);
-                sprintf(buffer, "%d", c_time_p1);
+                bb_sprintf(buffer, "%d", c_time_p1);
                 fnt_p1->printR(backSurface, xbasep1 + 210, 240, buffer);
             }
 
-            strcpy(buffer, "BONUS");
+            bb_strcpy(buffer, "BONUS");
             fnt_rpg.print(backSurface, xbasep1, 300, buffer);
-            sprintf(buffer, "%d", total_bonus_p1);
+            bb_sprintf(buffer, "%d", total_bonus_p1);
             fnt_p1->printR(backSurface, xbasep1 + 210, 300, buffer);
 
-            strcpy(buffer, "SCORE");
+            bb_strcpy(buffer, "SCORE");
             fnt_rpg.print(backSurface, xbasep1, 320, buffer);
-            sprintf(buffer, "%d", total_p1);
+            bb_sprintf(buffer, "%d", total_p1);
             fnt_p1->printR(backSurface, xbasep1 + 210, 320, buffer);
 
             if (total_p1 / 500000 > player1->mod_life) {
@@ -2078,41 +2074,41 @@ void Game::showPE(bool bonus, bool fuckOff) {
             }
 
             if (perfect_p2 > 0) {
-                strcpy(buffer, "PERFECT");
+                bb_strcpy(buffer, "PERFECT");
                 fnt_rpg.print(backSurface, xbasep2, 180, buffer);
-                sprintf(buffer, "%d", c_perfect_p2);
+                bb_sprintf(buffer, "%d", c_perfect_p2);
                 fnt_p2->printR(backSurface, xbasep2 + 210, 180, buffer);
             }
 
             if (obj_p2 > 0) {
-                strcpy(buffer, "Objective");
+                bb_strcpy(buffer, "Objective");
                 fnt_rpg.print(backSurface, xbasep2, 200, buffer);
-                sprintf(buffer, "%d", c_obj_p2);
+                bb_sprintf(buffer, "%d", c_obj_p2);
                 fnt_p2->printR(backSurface, xbasep2 + 210, 200, buffer);
             }
 
-            strcpy(buffer, "Casualties");
+            bb_strcpy(buffer, "Casualties");
             fnt_rpg.print(backSurface, xbasep2, 220, buffer);
-            sprintf(buffer, "%d", c_killed_p2);
+            bb_sprintf(buffer, "%d", c_killed_p2);
             fnt_p2->printR(backSurface, xbasep2 + 210, 220, buffer);
-            strcpy(buffer, "%");
+            bb_strcpy(buffer, "%");
             fnt_rpg.printR(backSurface, xbasep2 + 220, 220, buffer);
 
             if (game_flag[FLAG_TIMER] > 0) {
-                strcpy(buffer, "Time left");
+                bb_strcpy(buffer, "Time left");
                 fnt_rpg.print(backSurface, xbasep2, 240, buffer);
-                sprintf(buffer, "%d", c_time_p2);
+                bb_sprintf(buffer, "%d", c_time_p2);
                 fnt_p2->printR(backSurface, xbasep2 + 210, 240, buffer);
             }
 
-            strcpy(buffer, "BONUS");
+            bb_strcpy(buffer, "BONUS");
             fnt_rpg.print(backSurface, xbasep2, 300, buffer);
-            sprintf(buffer, "%d", total_bonus_p2);
+            bb_sprintf(buffer, "%d", total_bonus_p2);
             fnt_p2->printR(backSurface, xbasep2 + 210, 300, buffer);
 
-            strcpy(buffer, "SCORE");
+            bb_strcpy(buffer, "SCORE");
             fnt_rpg.print(backSurface, xbasep2, 320, buffer);
-            sprintf(buffer, "%d", total_p2);
+            bb_sprintf(buffer, "%d", total_p2);
             fnt_p2->printR(backSurface, xbasep2 + 210, 320, buffer);
 
             if (total_p2 / 500000 > player2->mod_life) {
@@ -2280,8 +2276,6 @@ void Game::drawDeformation() {
 //-----------------------------------------------------------------------------
 
 void Game::updateBulles() {
-    Sprite* pl;
-
     // Crée de nouvelles bulles
     //
     for (Couille* pl : list_joueurs) {
@@ -2467,11 +2461,9 @@ void Game::getName(Joueur* joueur, int ijoueur) {
     int key = -1;
     int x = 640;
 
-    sprintf(buff, "PLAYER %d GOT A HIGH SCORE!", ijoueur);
+    bb_sprintf(buff, "PLAYER %d GOT A HIGH SCORE!", ijoueur);
 
     name[0] = '\0';
-
-    strcpy(name, "");
 
     while (!app_killed && x >= 40) {
         manageMsg();
@@ -2592,10 +2584,10 @@ void Game::showHighScores() {
         for (int i = 0; i < HS_NB_SCORES; i++) {
             if (x[i] > 0) x[i] -= 20;
 
-            sprintf(buffer, "%d", hi_scores.getScore(i));
+            bb_sprintf(buffer, "%d", hi_scores.getScore(i));
             fnt_cool.printR(backSurface, 300 - x[i], 160 + 30 * i, buffer);
 
-            sprintf(buffer, "%s", hi_scores.getName(i));
+            bb_sprintf(buffer, "%s", hi_scores.getName(i));
             fnt_cool.print(backSurface, 320 + x[i], 160 + 30 * i, buffer);
         }
 
@@ -2611,10 +2603,10 @@ void Game::showHighScores() {
         for (int i = 0; i < HS_NB_SCORES; i++) {
             if (i == 0 || x[i - 1] >= 160) x[i] += 20;
 
-            sprintf(buffer, "%d", hi_scores.getScore(i));
+            bb_sprintf(buffer, "%d", hi_scores.getScore(i));
             fnt_cool.printR(backSurface, 300 - x[i], 160 + 30 * i, buffer);
 
-            sprintf(buffer, "%s", hi_scores.getName(i));
+            bb_sprintf(buffer, "%s", hi_scores.getName(i));
             fnt_cool.print(backSurface, 320 + x[i], 160 + 30 * i, buffer);
         }
 

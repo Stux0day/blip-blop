@@ -1,6 +1,7 @@
 #include <cctype>
 #include <cstring>
 //#include <fcntl.h>
+#include "bb_string.h"
 #include "cine_player.h"
 #include "ben_divers.h"
 #include "ben_debug.h"
@@ -515,7 +516,7 @@ bool CINEPlayer::getCommand()
 
 
 	pos[0] = '\0';
-	strcpy(cmd_name, buffer2);
+	bb_strcpy(cmd_name, buffer2);
 	arg = pos + 1;
 
 
@@ -528,13 +529,15 @@ bool CINEPlayer::getCommand()
 	//
 	nb_args = 0;
 
-	arg = strtok(arg, seps);
+	char * state = NULL;
+	arg = bb_strtok(arg, seps, &state);
 
-	while (arg != NULL) {
-		strcpy(str_arg[nb_args], arg);
+	// Au plus NB_ARG arguments : str_arg et int_arg n'en contiennent pas plus
+	while (arg != NULL && nb_args < NB_ARG) {
+		bb_strcpy(str_arg[nb_args], arg);
 		int_arg[nb_args] = atoi(arg);
 
-		arg = strtok(NULL, seps);
+		arg = bb_strtok(NULL, seps, &state);
 		nb_args += 1;
 	}
 
