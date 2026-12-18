@@ -92,12 +92,20 @@ bool HiScores::load(const char * file)
 		return false;
 
 
-	for (int i = 0; i < HS_NB_SCORES; i++) {
-		fread(&scores[i], 1, sizeof(scores[i]), f);
-		fread(names[i], 1, HS_NAME_LENGTH, f);
+	// Un fichier tronque est refuse : l'appelant reprend alors les scores par defaut
+	bool ok = true;
+
+	for (int i = 0; ok && i < HS_NB_SCORES; i++) {
+		ok = fread(&scores[i], sizeof(scores[i]), 1, f) == 1
+			&& fread(names[i], HS_NAME_LENGTH, 1, f) == 1;
 	}
 
-	fread(&som, 1, sizeof(som), f);
+	ok = ok && fread(&som, sizeof(som), 1, f) == 1;
+
+	if (!ok) {
+		fclose(f);
+		return false;
+	}
 
 	crypte();
 
