@@ -4,23 +4,12 @@
 
 #include <stdio.h>
 
-inline void Precache(const char * nf)
+// Devait lire le fichier une fois pour le mettre dans le cache du systeme avant le vrai
+// chargement (utile sur les CD-ROM de 2002). Elle n'a jamais rien lu : fseek() renvoie 0
+// en cas de succes, pas la taille du fichier, donc la lecture etait sautee. Gardee vide :
+// les systemes d'aujourd'hui mettent les fichiers en cache tout seuls.
+inline void Precache(const char *)
 {
-	FILE * f = fopen(nf, "rb");
-
-	if (f != NULL) {
-		int len = fseek(f, 0, SEEK_END);
-
-		if (len > 0) {
-			fseek(f, 0, SEEK_SET);
-			void * ptr = malloc(len);
-			fread(ptr, len, 1, f);
-			free(ptr);
-		}
-
-		fclose(f);
-	}
-
 }
 
 #endif
