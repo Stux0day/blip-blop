@@ -1,5 +1,4 @@
-Linux: ![linux](https://travis-ci.org/Vermeille/blip-blop.svg?branch=master)
-Windows: [![Build status](https://ci.appveyor.com/api/projects/status/n8rv6hstgmlx4j0a/branch/master?svg=true)](https://ci.appveyor.com/project/Vermeille/blip-blop/branch/master)
+[![Windows build](https://github.com/Stux0day/blip-blop/actions/workflows/windows.yml/badge.svg)](https://github.com/Stux0day/blip-blop/actions/workflows/windows.yml)
 
 # Quick start (Windows)
 
@@ -41,6 +40,9 @@ it in `windows\BlipnBlop`; add `-Prefix <folder>` to install it elsewhere.
 
 The C/C++ runtime is linked statically: to play on another PC, copy the whole
 `BlipnBlop` folder, there is nothing else to install.
+
+GitHub Actions builds every push to `master` the same way on a clean Windows
+machine, and keeps the built game as a downloadable artifact of the run for 30 days.
 
 Changes in this fork:
 
