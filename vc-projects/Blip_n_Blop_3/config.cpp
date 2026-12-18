@@ -45,65 +45,45 @@ bool fullscreen = false; // THIS IS UGLY AS FUCK. WAY TOO MANY GLOBALS
 
 void load_BB3_config(const char * cfg_file)
 {
-	FILE *	fic;
-	int		a;
+	// Ordre des touches dans le fichier, apres vSyncOn, fullscreen et lang_type
+	static const int aliases[] = {
+		ALIAS_P1_UP, ALIAS_P1_DOWN, ALIAS_P1_LEFT, ALIAS_P1_RIGHT,
+		ALIAS_P1_FIRE, ALIAS_P1_JUMP, ALIAS_P1_SUPER,
+		ALIAS_P2_UP, ALIAS_P2_DOWN, ALIAS_P2_LEFT, ALIAS_P2_RIGHT,
+		ALIAS_P2_FIRE, ALIAS_P2_JUMP, ALIAS_P2_SUPER
+	};
+	const int nb_aliases = sizeof(aliases) / sizeof(aliases[0]);
 
-	fic = fopen(cfg_file, "rb");
+	FILE *	fic = fopen(cfg_file, "rb");
 
 	if (fic == NULL) {
 		debug << "Cannot find config file. Will use default config.\n";
 		set_default_config(true);
 	} else {
-		debug << "Using " << cfg_file << " as configuration file.\n";
+		bool	vsync;
+		bool	full;
+		int		lang;
+		int		keys[nb_aliases];
 
-		fread(&vSyncOn, sizeof(vSyncOn), 1, fic);
-		fread(&fullscreen, sizeof(fullscreen), 1, fic);
-		fread(&lang_type, sizeof(lang_type), 1, fic);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P1_UP, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P1_DOWN, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P1_LEFT, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P1_RIGHT, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P1_FIRE, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P1_JUMP, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P1_SUPER, a);
-
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P2_UP, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P2_DOWN, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P2_LEFT, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P2_RIGHT, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P2_FIRE, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P2_JUMP, a);
-
-		fread(&a, sizeof(a), 1, fic);
-		in.setAlias(ALIAS_P2_SUPER, a);
+		// Tout ou rien : un fichier tronque ne laisse pas des touches a moitie lues
+		bool ok = fread(&vsync, sizeof(vsync), 1, fic) == 1
+			&& fread(&full, sizeof(full), 1, fic) == 1
+			&& fread(&lang, sizeof(lang), 1, fic) == 1
+			&& fread(keys, sizeof(keys), 1, fic) == 1;
 
 		fclose(fic);
+
+		if (ok) {
+			debug << "Using " << cfg_file << " as configuration file.\n";
+			vSyncOn = vsync;
+			fullscreen = full;
+
+			for (int i = 0; i < nb_aliases; i++)
+				in.setAlias(aliases[i], keys[i]);
+		} else {
+			debug << "Config file " << cfg_file << " is incomplete. Will use default config.\n";
+			set_default_config(true);
+		}
 	}
 
 	lang_type = LANG_UK;
