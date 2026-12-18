@@ -1,11 +1,11 @@
 [![Windows build](https://github.com/Stux0day/blip-blop/actions/workflows/windows.yml/badge.svg)](https://github.com/Stux0day/blip-blop/actions/workflows/windows.yml)
+[![Linux build](https://github.com/Stux0day/blip-blop/actions/workflows/linux.yml/badge.svg)](https://github.com/Stux0day/blip-blop/actions/workflows/linux.yml)
 
-# Quick start (Windows)
+# Quick start
 
-Download `BlipnBlop-1.0-win64.zip` from the
+**Windows:** download `BlipnBlop-1.0-win64.zip` from the
 [latest release](https://github.com/Stux0day/blip-blop/releases/latest), unzip it,
 open the `BlipnBlop` folder and double-click `blipblop.exe`. Nothing else to install.
-
 To build it yourself instead, run this from the repository root (requirements
 below), then start `windows\BlipnBlop\blipblop.exe`:
 
@@ -13,10 +13,18 @@ below), then start `windows\BlipnBlop\blipblop.exe`:
 powershell -ExecutionPolicy Bypass -File windows\build.ps1
 ```
 
+**Linux:** build it from the repository root (requirements below), then start it
+from its folder:
+
+```sh
+linux/build.sh
+cd linux/BlipnBlop && ./blipblop
+```
+
 Always start the game from its own folder: it looks for its `data` folder in the
 current directory, so started from anywhere else it stops with a "Cannot open the
-file data/..." error. From a terminal, run `cd windows\BlipnBlop` first, then
-`.\blipblop.exe`. For a shortcut, set "Start in" to that folder.
+file data/..." error. From a terminal, `cd` into that folder first. For a shortcut,
+set the working directory ("Start in" on Windows) to that folder.
 
 | Action    | Player 1   | Player 2                      |
 |-----------|------------|-------------------------------|
@@ -44,7 +52,27 @@ The C/C++ runtime is linked statically: to play on another PC, copy the whole
 GitHub Actions builds every push to `master` the same way on a clean Windows
 machine, and keeps the built game as a downloadable artifact of the run for 30 days.
 
-Changes in this fork:
+# Building on Linux
+
+You need a C++ compiler, CMake, and the SDL2 and SDL2_mixer development files. On
+Debian or Ubuntu:
+
+```sh
+sudo apt install build-essential cmake libsdl2-dev libsdl2-mixer-dev
+```
+
+On other distributions, install their equivalent packages. Then run
+`linux/build.sh`: it compiles the game (Release) and installs it in
+`linux/BlipnBlop`; pass another folder as argument to install it elsewhere.
+
+GitHub Actions builds every push to `master` on Ubuntu 22.04 and on the latest
+Ubuntu, starts the game on a virtual screen, and keeps the built game
+(`BlipnBlop-linux-x64.tar.gz`) and a screenshot as artifacts for 30 days. The
+Ubuntu 22.04 build needs glibc 2.34 or later (Ubuntu 22.04, Debian 12, Fedora 35
+and later) and the SDL2 and SDL2_mixer libraries
+(`sudo apt install libsdl2-2.0-0 libsdl2-mixer-2.0-0` on Debian or Ubuntu).
+
+# Changes in this fork
 
 - MSVC build: missing `#include <cstdio>` in `fake_fmod.cpp`.
 - Pause menu: `PauseMenu::ProcessEvent()` returned no value when no key was pressed.
@@ -54,6 +82,7 @@ Changes in this fork:
   which shifted every key binding. The game writes a new one when it exits.
 - Fullscreen no longer changes the screen resolution, the window can be resized,
   and the 640x480 picture keeps its aspect ratio.
+- Build scripts and GitHub Actions builds for Windows and Linux.
 
 # Forker's notes
 
