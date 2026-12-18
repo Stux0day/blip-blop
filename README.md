@@ -1,17 +1,43 @@
 Linux: ![linux](https://travis-ci.org/Vermeille/blip-blop.svg?branch=master)
 Windows: [![Build status](https://ci.appveyor.com/api/projects/status/n8rv6hstgmlx4j0a/branch/master?svg=true)](https://ci.appveyor.com/project/Vermeille/blip-blop/branch/master)
 
+# Quick start (Windows)
+
+1. Build the game once, from the repository root (requirements below):
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File windows\build.ps1
+   ```
+
+2. Open the `windows\BlipnBlop` folder and double-click `blipblop.exe`.
+
+Always start the game from its own folder: it looks for its `data` folder in the
+current directory, so started from anywhere else it stops with a "Cannot open the
+file data/..." error. From a terminal, run `cd windows\BlipnBlop` first, then
+`.\blipblop.exe`. For a shortcut, set "Start in" to that folder.
+
+| Action    | Player 1   | Player 2                      |
+|-----------|------------|-------------------------------|
+| Move, aim | Arrow keys | Q up, S down, D left, F right |
+| Fire      | Left Ctrl  | Tab                           |
+| Jump      | Left Alt   | G                             |
+| Cow bomb  | Space      | H                             |
+| Pause     | Esc        | Esc                           |
+
+The cow bomb unlocks after the first level. Keys can be changed in OPTIONS >
+PLAYER 1 CONTROL and PLAYER 2 CONTROL, and OPTIONS > TOGGLE FULLSCREEN switches
+to fullscreen. Command-line options: `/safe` starts in a window whatever the
+settings, `/quiet` turns the music off.
+
 # Building on Windows (Visual Studio)
 
 You need Visual Studio 2022 or 2026, or its Build Tools, with the "Desktop
-development with C++" workload. From the repository root, run:
+development with C++" workload. `windows\build.ps1` downloads the official SDL2
+and SDL2_mixer Visual C++ builds, compiles the game (x64, Release) and installs
+it in `windows\BlipnBlop`; add `-Prefix <folder>` to install it elsewhere.
 
-    powershell -ExecutionPolicy Bypass -File windows\build.ps1
-
-The script downloads the official SDL2 and SDL2_mixer Visual C++ builds, compiles
-the game (x64, Release) and installs it in `windows\BlipnBlop`. Launch
-`blipblop.exe` from that folder. To play on another PC, copy the whole folder;
-that PC needs the Microsoft Visual C++ Redistributable (x64).
+To play on another PC, copy the whole `BlipnBlop` folder; that PC needs the
+Microsoft Visual C++ Redistributable (x64).
 
 Changes in this fork:
 
