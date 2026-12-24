@@ -99,6 +99,12 @@ and later) and the SDL2 and SDL2_mixer libraries
   (`bb_string.h`) replace `strcpy`, `strcat`, `sprintf`, `strtok` and `fopen`,
   which also fixes a few buffer overflows and a memory leak in the text display;
   a second gamepad is no longer read as the keyboard (operator precedence).
+- Very short key presses and releases are no longer lost: a key changes state at
+  most once per game update, so a quick tap on jump always counts.
+- Windows: while the game has the keyboard, it asks Windows to ignore the global
+  hotkeys of other programs, such as Ctrl+Alt+Space (fire + jump + cow bomb).
+- The keyboard layout is read once at startup: switching it by accident while
+  playing (Alt+Shift, Ctrl+Shift) no longer changes the keys or leaves one stuck.
 
 # Forker's notes
 

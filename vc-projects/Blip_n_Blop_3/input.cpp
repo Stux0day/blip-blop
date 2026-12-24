@@ -45,10 +45,11 @@ Input		in;
 // Desc: Met à NULL les valeurs susceptibles de foirer
 //-----------------------------------------------------------------------------
 
-Input::Input() : n_joy(0)
+Input::Input() : n_joy(0), has_pending(false)
 {
 	memset(buffer, 0, 256);
 	memset(specialsbuffer, 0, 0xFFF);
+	memset(layout, 0, sizeof(layout));
 }
 
 Input::~Input()
@@ -65,6 +66,11 @@ Input::~Input()
 
 bool Input::open(int flags)
 {
+
+	// Disposition du clavier (AZERTY, QWERTY...) figee au lancement : un Alt+Maj ou un
+	// Ctrl+Maj involontaire peut la changer dans Windows, pas dans le jeu.
+	for (int i = 0; i < SDL_NUM_SCANCODES; i++)
+		layout[i] = SDL_GetKeyFromScancode((SDL_Scancode) i);
 
 	SDL_JoystickEventState(SDL_TRUE);
 
@@ -186,7 +192,42 @@ bool Input::open(int flags)
 void Input::update()
 {
 	SDL_Event e;
-	while (SDL_PollEvent(&e)){
+	SDL_Keycode changed[32];	// touches deja changees pendant cette mise a jour
+	int n_changed = 0;
+
+	while (has_pending || SDL_PollEvent(&e)){
+
+		if (has_pending)
+		{
+			e = pending;
+			has_pending = false;
+		}
+		else if (e.type == SDL_KEYDOWN || e.type == SDL_KEYUP)
+		{
+			// La touche physique, lue dans la disposition du lancement
+			int sc = e.key.keysym.scancode;
+
+			if (sc > 0 && sc < SDL_NUM_SCANCODES && layout[sc] != SDLK_UNKNOWN)
+				e.key.keysym.sym = layout[sc];
+		}
+
+		// Une touche ne change d'etat qu'une fois par mise a jour : la suite attend la
+		// prochaine. Sinon un appui bref (ou un relachement bref entre deux sauts)
+		// passe inapercu, car le jeu ne lit que l'etat final.
+		if ((e.type == SDL_KEYDOWN || e.type == SDL_KEYUP) && !e.key.repeat)
+		{
+			bool seen = (n_changed == 32);
+			for (int i = 0; i < n_changed; i++)
+				seen = seen || changed[i] == e.key.keysym.sym;
+
+			if (seen)
+			{
+				pending = e;
+				has_pending = true;
+				break;
+			}
+			changed[n_changed++] = e.key.keysym.sym;
+		}
 
 		if (e.type == SDL_QUIT)
 		{

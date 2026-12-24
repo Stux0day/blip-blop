@@ -309,6 +309,10 @@ static bool InitApp(int nCmdShow) {
     //                      Direct Draw (suite)
     //------------------------------------------------------------------
 
+    if (!disableGlobalHotkeys()) {
+        debug << "Cannot disable the global hotkeys of other programs\n";
+    }
+
     // Crée la surface primaire avec double buffer
     debug << "Creating primSurface\n";
     primSurface = DDCreatePrimary(backSurface);

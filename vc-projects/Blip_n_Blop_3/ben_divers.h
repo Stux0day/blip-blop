@@ -27,4 +27,7 @@ extern bool want_to_kill_app;
 //
 int manageMsg();
 
+// Windows : pas de raccourcis globaux des autres programmes tant que le jeu a le clavier
+bool disableGlobalHotkeys();
+
 #endif

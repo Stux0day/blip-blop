@@ -189,6 +189,9 @@ private:
 	char 			buffer[256];
 	char			specialsbuffer[0xFFF];
 	unsigned int	aliastab[256];
+	SDL_Event		pending;		// evenement clavier garde pour la prochaine mise a jour
+	bool			has_pending;
+	SDL_Keycode		layout[SDL_NUM_SCANCODES];	// touche physique -> touche, figee au lancement
 
 public:
 	Input();
